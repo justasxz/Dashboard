@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Control Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+    <!-- Top Navigation -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="logo">
+                <span class="logo-icon">🤖</span>
+                <div>
+                    <h1>Agent Control</h1>
+                    <p class="logo-sub">Dirbtinio intelekto agentų valdymo pultas</p>
+                </div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <button class="btn btn-ghost" id="btn-refresh" title="Atnaujinti duomenis">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                <span>Atnaujinti</span>
+            </button>
+            <button class="btn btn-ghost" id="btn-theme" title="Keisti temą">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+            <button class="btn btn-ghost" id="btn-settings" title="Nustatymai">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+            <button class="btn btn-primary" id="btn-add-agent">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Pridėti agentą</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Stats Overview -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-blue">🤖</div>
+                <div class="stat-content">
+                    <span class="stat-label">Iš viso agentų</span>
+                    <span class="stat-value" id="stat-total">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-green">✓</div>
+                <div class="stat-content">
+                    <span class="stat-label">Aktyvūs</span>
+                    <span class="stat-value" id="stat-active">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-purple">⚡</div>
+                <div class="stat-content">
+                    <span class="stat-label">Vykdymai (viso)</span>
+                    <span class="stat-value" id="stat-executions">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-orange">📊</div>
+                <div class="stat-content">
+                    <span class="stat-label">Sėkmės rodiklis</span>
+                    <span class="stat-value" id="stat-success">—</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="content-grid">
+            <!-- Agent Cards Section -->
+            <section class="agents-section">
+                <div class="section-header">
+                    <h2>Agentai</h2>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" data-filter="all">Visi</button>
+                        <button class="filter-tab" data-filter="active">Aktyvūs</button>
+                        <button class="filter-tab" data-filter="inactive">Sustabdyti</button>
+                        <button class="filter-tab" data-filter="error">Klaida</button>
+                    </div>
+                </div>
+
+                <div class="agents-grid" id="agents-grid">
+                    <!-- Cards injected by JS -->
+                </div>
+
+                <div class="empty-state" id="empty-state" hidden>
+                    <div class="empty-icon">🚀</div>
+                    <h3>Dar neturite agentų</h3>
+                    <p>Pridėkite pirmąjį agentą paspaudę mygtuką viršuje arba čia:</p>
+                    <button class="btn btn-primary" id="btn-add-first">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Pridėti agentą
+                    </button>
+                </div>
+            </section>
+
+            <!-- Activity Feed -->
+            <aside class="activity-section">
+                <div class="section-header">
+                    <h2>Veiklos srautas</h2>
+                    <button class="btn-icon" id="btn-clear-feed" title="Išvalyti">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6"/></svg>
+                    </button>
+                </div>
+                <div class="activity-feed" id="activity-feed">
+                    <div class="activity-empty">Veiklos dar nėra. Įjunkite agentus ir jų veiksmai bus rodomi čia.</div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Add/Edit Agent Modal -->
+    <div class="modal-backdrop" id="modal-agent" hidden>
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h2 id="modal-title">Pridėti agentą</h2>
+                <button class="btn-icon" data-close="modal-agent">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="agent-form">
+                    <input type="hidden" id="agent-id" />
+
+                    <div class="form-section">
+                        <h3>Pagrindinė informacija</h3>
+                        <div class="form-row">
+                            <div class="form-field flex-1">
+                                <label for="agent-name">Pavadinimas *</label>
+                                <input type="text" id="agent-name" required placeholder="pvz. El. pašto asistentas" />
+                            </div>
+                            <div class="form-field" style="width: 100px;">
+                                <label for="agent-icon">Ikona</label>
+                                <input type="text" id="agent-icon" placeholder="🤖" maxlength="4" />
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="agent-description">Aprašymas</label>
+                            <textarea id="agent-description" rows="2" placeholder="Trumpas agento aprašymas..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Valdymo tipas</h3>
+                        <div class="form-field">
+                            <label for="agent-mode">Kaip dashboardas valdo šį agentą?</label>
+                            <select id="agent-mode">
+                                <option value="trigger">Tik paleisti (vienas webhook — paspaudus mygtuką paleidžia agentą)</option>
+                                <option value="toggle">Įjungti / išjungti (du atskiri webhook'ai — ON ir OFF)</option>
+                            </select>
+                            <p class="form-hint" id="mode-hint-trigger">Tinka, kai jūsų n8n workflow'as yra paleidžiamas (trigger) — paspaudus „▶ Paleisti" mygtuką, dashboardas pasiunčia HTTP užklausą į webhook URL ir workflow'as įsijungia vieną kartą.</p>
+                            <p class="form-hint" id="mode-hint-toggle" hidden>Tinka, kai turite atskirus „aktyvuoti" ir „deaktyvuoti" workflow'us (pvz. įrašo flag'ą į Sheets/DB). Dashboardo ON/OFF jungiklis kvies atitinkamą webhook'ą.</p>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>n8n Webhooks</h3>
+
+                        <div id="webhook-trigger-wrap">
+                            <div class="form-field">
+                                <label for="agent-webhook-trigger">Webhook URL *</label>
+                                <input type="url" id="agent-webhook-trigger" placeholder="https://your-n8n.com/webhook/..." />
+                                <p class="form-hint">n8n workflow'o webhook URL. Naudoti <code>/webhook/</code> (produkcijai) arba <code>/webhook-test/</code> (testavimui, veikia kol workflow'as klauso).</p>
+                            </div>
+                        </div>
+
+                        <div id="webhook-toggle-wrap" hidden>
+                            <div class="form-field">
+                                <label for="agent-webhook-on">Įjungimo (ON) webhook URL *</label>
+                                <input type="url" id="agent-webhook-on" placeholder="https://your-n8n.com/webhook/activate-agent" />
+                            </div>
+                            <div class="form-field">
+                                <label for="agent-webhook-off">Išjungimo (OFF) webhook URL *</label>
+                                <input type="url" id="agent-webhook-off" placeholder="https://your-n8n.com/webhook/deactivate-agent" />
+                            </div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="agent-webhook-method">HTTP metodas</label>
+                            <select id="agent-webhook-method">
+                                <option value="POST">POST</option>
+                                <option value="GET">GET</option>
+                                <option value="PUT">PUT</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Google Sheets statistika</h3>
+                        <div class="form-field">
+                            <label for="agent-sheet-mode">Duomenų šaltinis</label>
+                            <select id="agent-sheet-mode">
+                                <option value="none">Be statistikos</option>
+                                <option value="csv">Google Sheets nuoroda (paprastas būdas)</option>
+                                <option value="api">Google Sheets API (su API raktu)</option>
+                            </select>
+                        </div>
+                        <div id="sheet-csv-wrap" hidden>
+                            <div class="form-field">
+                                <label for="agent-sheet-csv">Sheets nuoroda</label>
+                                <input type="url" id="agent-sheet-csv" placeholder="https://docs.google.com/spreadsheets/d/.../edit?usp=sharing" />
+                                <p id="sheet-url-status" class="form-hint" hidden></p>
+                                <p class="form-hint">Veikia <strong>du nuorodos formatai</strong>:</p>
+                                <p class="form-hint" style="padding-left: 12px; border-left: 2px solid var(--success); margin-left: 2px;"><strong>1. Įprasta bendrinimo nuoroda (rekomenduojama — real-time).</strong> Tiesiog įklijuokite nuorodą iš naršyklės adreso juostos (formatas <code>.../spreadsheets/d/{ID}/edit?usp=sharing</code>). Lentelė turi būti pasiekiama <strong>„Anyone with the link → Viewer"</strong>. Duomenys atnaujinami iškart — be vėlavimo.</p>
+                                <p class="form-hint" style="padding-left: 12px; border-left: 2px solid var(--warning); margin-left: 2px;"><strong>2. Paskelbta CSV nuoroda (atsarginis variantas).</strong> Formatas <code>.../spreadsheets/d/e/2PACX-.../pub?output=csv</code>. <strong>⚠ Dėmesio:</strong> Google cache'ina paskelbtas lenteles iki 5 minučių, todėl skaičiai gali atsilikti arba „šokinėti" tarp seno ir naujo turinio. Naudokite tik jei „Anyone with the link" nepasiekiama.</p>
+                            </div>
+                            <div class="form-field" style="width: 200px;">
+                                <label for="agent-sheet-gid">Tab gid (neprivaloma)</label>
+                                <input type="text" id="agent-sheet-gid" placeholder="0" value="0" />
+                                <p class="form-hint">Skirtuko gid (URL'e po <code>#gid=</code>). Pirmas tab'as paprastai <code>0</code>.</p>
+                            </div>
+                        </div>
+                        <div id="sheet-api-wrap" hidden>
+                            <div class="form-row">
+                                <div class="form-field flex-1">
+                                    <label for="agent-sheet-id">Spreadsheet ID</label>
+                                    <input type="text" id="agent-sheet-id" placeholder="1AbCdEfGhIjKlMnOpQrStUvWxYz" />
+                                </div>
+                                <div class="form-field" style="width: 200px;">
+                                    <label for="agent-sheet-range">Range</label>
+                                    <input type="text" id="agent-sheet-range" placeholder="Sheet1!A:D" value="Sheet1!A:D" />
+                                </div>
+                            </div>
+                            <p class="form-hint">Google Sheets API raktą įveskite globaliuose nustatymuose (krumpliaratis viršuje).</p>
+                        </div>
+                        <div id="sheet-columns-wrap" hidden>
+                            <p class="form-hint" style="margin-top: 12px;"><strong>Stulpelių žemėlapis</strong> — kuriose stulpelių antraštėse yra šie duomenys (didžiosios/mažosios raidės nesvarbu):</p>
+                            <div class="form-row">
+                                <div class="form-field flex-1">
+                                    <label for="agent-col-timestamp">Laiko stulpelis</label>
+                                    <input type="text" id="agent-col-timestamp" placeholder="timestamp" value="timestamp" />
+                                </div>
+                                <div class="form-field flex-1">
+                                    <label for="agent-col-status">Būsenos stulpelis</label>
+                                    <input type="text" id="agent-col-status" placeholder="status" value="status" />
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-field flex-1">
+                                    <label for="agent-col-success">Sėkmės reikšmė</label>
+                                    <input type="text" id="agent-col-success" placeholder="success" value="success" />
+                                </div>
+                                <div class="form-field flex-1">
+                                    <label for="agent-col-agent">Agento stulpelis (neprivaloma)</label>
+                                    <input type="text" id="agent-col-agent" placeholder="agent" />
+                                </div>
+                            </div>
+                            <p class="form-hint">Jei „Agento stulpelis" nurodytas, bus filtruojamos tik eilutės, kur tas stulpelis sutampa su agento pavadinimu. Sėkmės reikšmė lyginama su „Būsenos stulpelio" turiniu (pvz. status=„success" → įskaitoma kaip sėkmė).</p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger btn-left" id="btn-delete-agent" hidden>Ištrinti agentą</button>
+                <button class="btn btn-ghost" data-close="modal-agent">Atšaukti</button>
+                <button class="btn btn-primary" id="btn-save-agent">Išsaugoti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-backdrop" id="modal-settings" hidden>
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Nustatymai</h2>
+                <button class="btn-icon" data-close="modal-settings">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-section">
+                    <h3>Google Sheets API</h3>
+                    <div class="form-field">
+                        <label for="setting-api-key">API raktas (jei naudosite Google Sheets API)</label>
+                        <input type="password" id="setting-api-key" placeholder="AIzaSy..." />
+                        <p class="form-hint">Gauti: <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> → APIs & Services → Credentials. Sheets turi būti viešai prieinami (Anyone with the link).</p>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h3>Atnaujinimo intervalas</h3>
+                    <div class="form-field">
+                        <label for="setting-refresh">Automatinis statistikos atnaujinimas</label>
+                        <select id="setting-refresh">
+                            <option value="0">Išjungta</option>
+                            <option value="30000">Kas 30 sek.</option>
+                            <option value="60000" selected>Kas 1 min.</option>
+                            <option value="300000">Kas 5 min.</option>
+                            <option value="600000">Kas 10 min.</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h3>Webhook užklausos kūnas</h3>
+                    <div class="form-field">
+                        <label for="setting-payload">JSON kūnas (siunčiamas su kiekviena webhook užklausa)</label>
+                        <textarea id="setting-payload" rows="4" placeholder='{"source": "dashboard"}'></textarea>
+                        <p class="form-hint">Naudojami šablonai: <code>{{agent}}</code>, <code>{{action}}</code>, <code>{{timestamp}}</code></p>
+                    </div>
+                </div>
+                <div class="form-section">
+                    <h3>Testavimas</h3>
+                    <p class="form-hint">Sugeneruoja netikrus statistikos duomenis (vykdymų skaičių, sėkmės %) visiems agentams su Sheets integracija. Naudinga norint pamatyti, kaip dashboard'as atrodo su realiais skaičiais, kol n8n workflow'as dar neįrašo duomenų. Vėliau, paspaudus „↻ Atnaujinti", šie skaičiai bus pakeisti tikrais iš lentelės.</p>
+                    <button class="btn btn-ghost" id="btn-mock-data" style="width: 100%;">🧪 Sugeneruoti testinius duomenis</button>
+                </div>
+
+                <div class="form-section">
+                    <h3>Duomenys</h3>
+                    <div class="form-row">
+                        <button class="btn btn-ghost flex-1" id="btn-export">Eksportuoti konfigūraciją</button>
+                        <button class="btn btn-ghost flex-1" id="btn-import">Importuoti konfigūraciją</button>
+                        <input type="file" id="file-import" accept="application/json" hidden />
+                    </div>
+                    <button class="btn btn-danger" id="btn-reset" style="margin-top: 12px; width: 100%;">Išvalyti visus duomenis</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-close="modal-settings">Uždaryti</button>
+                <button class="btn btn-primary" id="btn-save-settings">Išsaugoti</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
